@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anya Jain — AI & ML</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04050d;--s1:#080c1a;--card:#0d1120;--a:#7eb8ff;--a2:#b48efa;--a3:#4ade9e;--gold:#f4c430;--t:#dde4f5;--dim:#7a8aaa;--mut:#3a4560;--border:rgba(126,184,255,.1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:'Space Grotesk',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--a);border-radius:2px}
+#pg{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--a),var(--a2),var(--a3));z-index:300;transition:width .08s;width:0}
+.cur{position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:screen}
+#c1{width:8px;height:8px;background:var(--a);border-radius:50%;transform:translate(-50%,-50%)}
+#c2{width:28px;height:28px;border:1px solid rgba(126,184,255,.5);border-radius:50%;transform:translate(-50%,-50%);transition:all .2s ease}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 5%;transition:all .35s}
+nav.s{background:rgba(4,5,13,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:var(--t);text-decoration:none}
+.logo em{color:var(--a);font-style:italic}
+.nl{display:flex;gap:2.2rem;list-style:none}
+.nl a{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-decoration:none;transition:color .2s;position:relative}
+.nl a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--a);transition:width .25s}
+.nl a:hover{color:var(--a)}.nl a:hover::after{width:100%}
+
+#hero{min-height:100vh;display:flex;align-items:center;padding:0 5%;position:relative;overflow:hidden}
+
+/* Particle canvas sits behind everything */
+#heroCanvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+
+/* Morphing blob */
+.blob{position:absolute;right:-10%;top:50%;transform:translateY(-50%);width:55vw;height:55vw;max-width:700px;max-height:700px;pointer-events:none;z-index:0;opacity:.55;animation:blobMorph 12s ease-in-out infinite}
+.blob svg{width:100%;height:100%}
+@keyframes blobMorph{
+  0%,100%{border-radius:60% 40% 30% 70% / 60% 30% 70% 40%}
+  25%{border-radius:30% 60% 70% 40% / 50% 60% 30% 60%}
+  50%{border-radius:50% 60% 30% 40% / 40% 50% 60% 50%}
+  75%{border-radius:70% 30% 50% 60% / 30% 60% 40% 70%}
+}
+
+.mesh{position:absolute;inset:0;pointer-events:none;z-index:0}
+.mesh::before,.mesh::after{content:'';position:absolute;border-radius:50%;filter:blur(130px);animation:drift 10s ease-in-out infinite}
+.mesh::before{width:55vw;height:55vw;background:radial-gradient(circle,rgba(126,184,255,.11),transparent 70%);top:-15%;right:5%;animation-duration:12s}
+.mesh::after{width:40vw;height:40vw;background:radial-gradient(circle,rgba(180,142,250,.09),transparent 70%);bottom:-5%;left:5%;animation-delay:5s}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(3%,4%) scale(1.04)}66%{transform:translate(-2%,-3%) scale(.97)}}
+
+/* Scan line */
+.scanline{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(126,184,255,.2),transparent);animation:scan 7s linear infinite;pointer-events:none;z-index:1}
+@keyframes scan{from{top:-2px}to{top:100vh}}
+
+/* Glitch on hero name */
+.hname .w2 span{position:relative}
+.hname .w2 span::before,.hname .w2 span::after{
+  content:attr(data-text);position:absolute;top:0;left:0;
+  color:var(--a);font-style:italic;
+}
+.hname .w2 span::before{
+  animation:glitch1 4s infinite;
+  clip-path:polygon(0 0,100% 0,100% 40%,0 40%);
+  transform:translate(-2px,0);color:#ff6eb4;opacity:0
+}
+.hname .w2 span::after{
+  animation:glitch2 4s infinite;
+  clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%);
+  transform:translate(2px,0);color:var(--a3);opacity:0
+}
+@keyframes glitch1{0%,89%,100%{opacity:0;transform:translate(0)}90%{opacity:.7;transform:translate(-3px,-1px)}92%{opacity:.4;transform:translate(3px,1px)}94%{opacity:0}}
+@keyframes glitch2{0%,89%,100%{opacity:0;transform:translate(0)}91%{opacity:.6;transform:translate(3px,1px)}93%{opacity:.4;transform:translate(-2px,-1px)}95%{opacity:0}}
+
+/* Typewriter role cycler */
+.role-cycle{display:inline-block;position:relative;color:var(--a)}
+.role-cycle::after{content:'|';animation:cur 0.8s infinite;color:var(--a3);font-weight:300}
+@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
+
+.hc{position:relative;z-index:2;max-width:820px}
+
+/* Magnetic button wrapper */
+.mag{display:inline-block;position:relative}
+.gtag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--a3);padding:.34rem .9rem;border:1px solid rgba(74,222,158,.25);border-radius:3px;background:rgba(74,222,158,.05);margin-bottom:1.6rem}
+.gtag .bl{width:6px;height:6px;background:var(--a3);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 6px var(--a3)}50%{opacity:.3;box-shadow:none}}
+.hname{font-family:'Cormorant Garamond',serif;font-size:clamp(4rem,9vw,8.5rem);font-weight:600;line-height:.95;letter-spacing:-.02em;margin-bottom:1.1rem}
+.hname .w1,.hname .w2{display:block;overflow:hidden}
+.hname .w1 span{display:block;animation:slideUp .8s cubic-bezier(.16,1,.3,1) both}
+.hname .w2{margin-top:.08em}
+.hname .w2 span{display:block;animation:slideUp .8s .15s cubic-bezier(.16,1,.3,1) both;color:var(--a);font-style:italic}
+@keyframes slideUp{from{transform:translateY(110%);opacity:0}to{transform:translateY(0);opacity:1}}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--dim);letter-spacing:.08em;margin-bottom:1.1rem;animation:fadeIn .8s .3s both}
+.hdesc{font-size:1rem;color:var(--dim);max-width:500px;line-height:1.72;margin-bottom:2rem;animation:fadeIn .8s .4s both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.ctas{display:flex;gap:.9rem;flex-wrap:wrap;animation:fadeIn .8s .5s both}
+.btn{display:inline-flex;align-items:center;gap:.55rem;padding:.78rem 1.7rem;border-radius:4px;font-size:.78rem;font-weight:500;letter-spacing:.06em;text-decoration:none;transition:all .25s;border:1px solid transparent;font-family:'Space Grotesk',sans-serif}
+.btn-p{background:var(--a);color:#04050d;border-color:var(--a)}
+.btn-p:hover{background:transparent;color:var(--a);transform:translateY(-2px);box-shadow:0 8px 24px rgba(126,184,255,.22)}
+.btn-g{border-color:var(--border);color:var(--dim)}
+.btn-g:hover{border-color:var(--a);color:var(--a);transform:translateY(-2px)}
+
+.float-badge{position:absolute;right:8%;top:50%;transform:translateY(-50%);background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;width:200px;animation:floatBadge 6s ease-in-out infinite,fadeIn 1s .8s both;display:flex;flex-direction:column;gap:.9rem;z-index:2;transition:transform .1s ease-out}
+@keyframes floatBadge{0%,100%{transform:translateY(calc(-50% + 0px))}50%{transform:translateY(calc(-50% - 14px))}}
+.fb-num{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--a);line-height:1}
+.fb-lbl{font-size:.65rem;color:var(--dim);line-height:1.35;font-family:'JetBrains Mono',monospace}
+.fb-div{height:1px;background:var(--border)}
+
+section{padding:6rem 5%}
+.slabel{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--a);margin-bottom:.7rem;display:flex;align-items:center;gap:.7rem}
+.slabel::before{content:'';width:22px;height:1px;background:var(--a)}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,3.5vw,2.7rem);font-weight:600;line-height:1.1;margin-bottom:3rem}
+
+#about{background:var(--s1)}
+.about-grid{display:grid;grid-template-columns:280px 1fr;gap:4rem;align-items:center;max-width:960px}
+.av{aspect-ratio:1;background:linear-gradient(135deg,var(--card),var(--s1));border-radius:20px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.av::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 40% 40%,rgba(126,184,255,.12),transparent);animation:drift 8s infinite}
+.av-init{font-family:'Cormorant Garamond',serif;font-size:5rem;font-weight:700;color:var(--a);opacity:.7;position:relative;z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1.6rem}
+.chip{padding:.38rem .85rem;background:var(--card);border:1px solid var(--border);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.06em;color:var(--dim)}
+.chip.hi{border-color:rgba(126,184,255,.3);color:var(--a)}
+.chip.go{border-color:rgba(74,222,158,.3);color:var(--a3)}
+.qt{border-left:2px solid var(--a);padding-left:1.1rem;font-family:'Cormorant Garamond',serif;font-size:1.06rem;font-style:italic;color:var(--dim);line-height:1.65}
+
+#skills{}
+.sw{max-width:960px}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:3rem}
+.stat{padding:1.3rem;background:var(--card);border:1px solid var(--border);border-radius:10px;text-align:center;transition:all .25s;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--a),transparent);transform:scaleX(0);transition:transform .4s}
+.stat:hover{transform:translateY(-4px);border-color:rgba(126,184,255,.25)}.stat:hover::before{transform:scaleX(1)}
+.sn{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block}
+.sl{font-size:.68rem;color:var(--mut);letter-spacing:.05em}
+.scat{margin-bottom:1.8rem}
+.scat-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--a2);margin-bottom:.7rem}
+.pills{display:flex;flex-wrap:wrap;gap:.45rem}
+.pill{padding:.42rem .95rem;background:var(--card);border:1px solid var(--border);border-radius:100px;font-size:.76rem;color:var(--dim);transition:all .22s;cursor:default}
+.pill:hover{border-color:var(--a);color:var(--a);background:rgba(126,184,255,.06);transform:translateY(-2px)}
+
+#projects{background:var(--s1)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;max-width:960px}
+.pc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.7rem;transition:all .3s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.pc::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(126,184,255,.04),transparent);transition:left .55s}
+.pc:hover{border-color:rgba(126,184,255,.22);transform:translateY(-5px);box-shadow:0 16px 48px rgba(0,0,0,.35)}.pc:hover::after{left:100%}
+.pc.sp{grid-column:span 2}
+.ptier{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;padding:.26rem .62rem;border-radius:3px;margin-bottom:.9rem;width:fit-content}
+.tg{background:rgba(244,196,48,.1);color:var(--gold);border:1px solid rgba(244,196,48,.22)}
+.ts{background:rgba(180,142,250,.1);color:var(--a2);border:1px solid rgba(180,142,250,.22)}
+.tb{background:rgba(74,222,158,.1);color:var(--a3);border:1px solid rgba(74,222,158,.22)}
+.pi2{font-size:1.7rem;margin-bottom:.6rem}
+.pt{font-family:'Cormorant Garamond',serif;font-size:1.16rem;font-weight:600;margin-bottom:.3rem}
+.ps{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--a);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.65rem}
+.pd{font-size:.81rem;color:var(--dim);line-height:1.6;flex:1}
+.ptags{display:flex;flex-wrap:wrap;gap:.38rem;margin-top:1.1rem}
+.ptag{padding:.24rem .58rem;font-family:'JetBrains Mono',monospace;font-size:.55rem;border:1px solid var(--border);border-radius:3px;color:var(--mut)}
+.plink{margin-top:1rem;font-size:.73rem;color:var(--a);text-decoration:none;font-weight:500;transition:letter-spacing .2s;display:inline-flex;align-items:center;gap:.4rem}
+.plink:hover{letter-spacing:.04em}
+
+#ach{}
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;max-width:960px}
+.achl{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.15em;text-transform:uppercase;color:var(--a2);margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.achl::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(180,142,250,.25),transparent)}
+.ai{display:flex;gap:.9rem;align-items:flex-start;padding:.9rem 1.1rem;border-radius:10px;border:1px solid var(--border);margin-bottom:.6rem;background:var(--card);transition:all .26s}
+.ai:hover{border-color:rgba(244,196,48,.25);transform:translateX(5px)}
+.aicon{font-size:1.25rem;flex-shrink:0}
+.atitle{font-weight:500;font-size:.83rem;margin-bottom:.18rem}
+.adet{font-size:.7rem;color:var(--dim)}
+
+#contact{background:var(--s1);text-align:center}
+.cw{max-width:500px;margin:0 auto}
+.clinks{display:flex;justify-content:center;flex-wrap:wrap;gap:.7rem;margin-bottom:1.4rem}
+.clink{display:flex;align-items:center;gap:.55rem;padding:.75rem 1.3rem;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--dim);text-decoration:none;font-size:.76rem;transition:all .22s}
+.clink:hover{border-color:var(--a);color:var(--a);transform:translateY(-3px);box-shadow:0 8px 24px rgba(126,184,255,.1)}
+.cemail{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--mut)}
+.cemail a{color:var(--a);text-decoration:none}
+
+footer{padding:1.6rem 5%;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.fl{font-size:.7rem;color:var(--mut)}.fl strong{color:var(--dim)}
+
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.rv.on{opacity:1;transform:none}
+.rl{opacity:0;transform:translateX(-22px);transition:opacity .6s ease,transform .6s ease}
+.rl.on{opacity:1;transform:none}
+
+@media(max-width:860px){
+  nav{padding:1rem 5%}.nl{display:none}
+  section{padding:4rem 5%}
+  .float-badge{display:none}
+  .about-grid{grid-template-columns:1fr}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .pg{grid-template-columns:1fr}.pc.sp{grid-column:span 1}
+  .ach-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:.7rem;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div id="pg"></div>
+<div class="cur" id="c1"></div>
+<div class="cur" id="c2"></div>
+
+<nav id="nav">
+  <a class="logo" href="#hero">Anya<em>.</em></a>
+  <ul class="nl">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#ach">Awards</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="mesh"></div>
+  <!-- Morphing blob shape -->
+  <div class="blob">
+    <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(126,184,255,0.18)"/>
+          <stop offset="60%" stop-color="rgba(180,142,250,0.1)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="8"/></filter>
+      </defs>
+      <path id="blobPath" fill="url(#bg)" filter="url(#blur)"
+        d="M250,80 C320,60 420,120 440,200 C460,280 400,380 320,410 C240,440 140,400 100,320 C60,240 80,140 150,100 C180,82 220,100 250,80 Z"/>
+    </svg>
+  </div>
+  <div class="scanline"></div>
+
+  <div class="hc">
+    <div class="gtag"><span class="bl"></span> Open to Internships · 3rd Year · CSIT 2023–27</div>
+    <h1 class="hname">
+      <span class="w1"><span>Anya</span></span>
+      <span class="w2"><span data-text="Jain.">Jain.</span></span>
+    </h1>
+    <p class="htag">// <span class="role-cycle" id="roleCycle">AI &amp; ML Engineer</span></p>
+    <p class="hdesc">Building intelligent systems with real-world impact. Runner-up at Void Hack 7.0 among 120+ teams — turning data into decisions and models into products.</p>
+    <div class="ctas">
+      <span class="mag"><a class="btn btn-p" href="#projects" id="magBtn1">Explore Work →</a></span>
+      <span class="mag"><a class="btn btn-g" href="https://github.com/Anyajain05" target="_blank">GitHub</a></span>
+      <span class="mag"><a class="btn btn-g" href="https://www.linkedin.com/in/anya-jain-9645b6326/" target="_blank">LinkedIn</a></span>
+    </div>
+  </div>
+
+  <div class="float-badge" id="tiltBadge">
+    <div>
+      <div class="fb-num" id="hc1">0</div>
+      <div class="fb-lbl">LeetCode<br>Problems</div>
+    </div>
+    <div class="fb-div"></div>
+    <div>
+      <div class="fb-num" id="hc2">0</div>
+      <div class="fb-lbl">GitHub<br>Repos</div>
+    </div>
+    <div class="fb-div"></div>
+    <div>
+      <div class="fb-num" style="color:var(--gold)">₹10K</div>
+      <div class="fb-lbl">Hackathon<br>Prize</div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about-grid">
+    <div class="av rl">
+      <span class="av-init">AJ</span>
+    </div>
+    <div class="rv">
+      <div class="slabel">About</div>
+      <h2 class="stitle" style="margin-bottom:1.4rem">Analyst.<br><em style="color:var(--a);font-family:'Cormorant Garamond',serif">Builder.</em></h2>
+      <div class="chips">
+        <span class="chip hi">B.Tech CSIT · 3rd Year</span>
+        <span class="chip hi">2023 – 2027</span>
+        <span class="chip">Acropolis Institute, Indore</span>
+        <span class="chip">Google Cloud Certified</span>
+        <span class="chip">Oracle AI Certified</span>
+        <span class="chip go">✓ Open to Internships</span>
+      </div>
+      <div class="qt">"Data is not just numbers — it's the language of decisions, and AI is its voice."</div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="sw">
+    <div class="slabel rv">Skills</div>
+    <h2 class="stitle rv">Technical Arsenal</h2>
+
+    <div class="stat-strip rv">
+      <div class="stat"><span class="sn" data-t="137">0</span><span class="sl">LeetCode Solved</span></div>
+      <div class="stat"><span class="sn" data-t="11">0</span><span class="sl">Repositories</span></div>
+      <div class="stat"><span class="sn" data-t="5">0</span><span class="sl">Certifications</span></div>
+      <div class="stat"><span class="sn" data-t="6">0</span><span class="sl">Core Projects</span></div>
+    </div>
+
+    <div class="scat rv"><div class="scat-label">Languages</div>
+      <div class="pills"><span class="pill">Python</span><span class="pill">C++</span><span class="pill">Java</span><span class="pill">SQL</span></div>
+    </div>
+    <div class="scat rv"><div class="scat-label">AI / Machine Learning</div>
+      <div class="pills"><span class="pill">PyTorch</span><span class="pill">TensorFlow</span><span class="pill">Scikit-learn</span><span class="pill">Deep Learning</span><span class="pill">NLP</span><span class="pill">LangChain</span><span class="pill">Multi-Agent Systems</span><span class="pill">Random Forest</span></div>
+    </div>
+    <div class="scat rv"><div class="scat-label">Data Science</div>
+      <div class="pills"><span class="pill">Pandas</span><span class="pill">NumPy</span><span class="pill">Matplotlib</span><span class="pill">Seaborn</span><span class="pill">EDA</span><span class="pill">Predictive Modeling</span></div>
+    </div>
+    <div class="scat rv"><div class="scat-label">Tools & Cloud</div>
+      <div class="pills"><span class="pill">Jupyter</span><span class="pill">Google Colab</span><span class="pill">Git</span><span class="pill">VS Code</span><span class="pill">Streamlit</span><span class="pill">Google Cloud</span><span class="pill">Oracle OCI</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="slabel rv">Projects</div>
+  <h2 class="stitle rv">What I've Built</h2>
+
+  <div class="pg">
+    <div class="pc sp rv">
+      <div class="ptier tg">🥇 Flagship · Autonomous AI</div>
+      <div class="pi2">🤖</div>
+      <div class="pt">AI Project Builder Agent</div>
+      <div class="ps">End-to-end autonomous developer system</div>
+      <p class="pd">AI agent that autonomously plans, builds, reviews, and scores software projects — simulating a full dev lifecycle with intelligent planning, code generation, performance scoring, and an iterative improvement loop.</p>
+      <div class="ptags"><span class="ptag">Python</span><span class="ptag">AI Agents</span><span class="ptag">Code Generation</span><span class="ptag">Autonomous Systems</span></div>
+      <a class="plink" href="https://github.com/Anyajain05/AI-Project-Builder-Agent" target="_blank">View on GitHub ↗</a>
+    </div>
+
+    <div class="pc rv">
+      <div class="ptier tg">🧠 Core AI</div>
+      <div class="pi2">💡</div>
+      <div class="pt">ReflectOS</div>
+      <div class="ps">Deterministic Reflection Engine</div>
+      <p class="pd">AI-free decision system using multi-axis decision tree (Locus · Orientation · Radius). Zero hallucination, fully explainable reasoning paths via Streamlit.</p>
+      <div class="ptags"><span class="ptag">Python</span><span class="ptag">Streamlit</span><span class="ptag">Decision Trees</span></div>
+      <a class="plink" href="https://github.com/Anyajain05/ReflectOS" target="_blank">View on GitHub ↗</a>
+    </div>
+
+    <div class="pc rv">
+      <div class="ptier ts">🔬 Research</div>
+      <div class="pi2">🔬</div>
+      <div class="pt">Multi-Agent Research System</div>
+      <div class="ps">LangChain-powered automation</div>
+      <p class="pd">Search, Reader, Writer, and Critic agents collaborating to auto-generate structured research reports via LangChain orchestration.</p>
+      <div class="ptags"><span class="ptag">LangChain</span><span class="ptag">Python</span><span class="ptag">Multi-Agent</span></div>
+      <a class="plink" href="https://github.com/Anyajain05/Multi-Agent-Research-System-Using-LangChain" target="_blank">View on GitHub ↗</a>
+    </div>
+
+    <div class="pc rv">
+      <div class="ptier tb">🧬 Healthcare ML</div>
+      <div class="pi2">🧬</div>
+      <div class="pt">Breast Cancer Prediction</div>
+      <div class="ps">~85% accuracy · Random Forest</div>
+      <p class="pd">ML classification system predicting tumor type from medical features for early detection, with thorough EDA and feature engineering on real datasets.</p>
+      <div class="ptags"><span class="ptag">Sklearn</span><span class="ptag">Random Forest</span><span class="ptag">Jupyter</span></div>
+      <a class="plink" href="https://github.com/Anyajain05/Breast-Cancer-Prediction" target="_blank">View on GitHub ↗</a>
+    </div>
+
+    <div class="pc rv">
+      <div class="ptier tb">🏠 Real Estate</div>
+      <div class="pi2">🏠</div>
+      <div class="pt">Delhi House Price Prediction</div>
+      <div class="ps">Regression · Real-world data</div>
+      <p class="pd">Predicts Delhi property prices using feature engineering, exploratory data analysis, and Random Forest regression on real market data.</p>
+      <div class="ptags"><span class="ptag">Pandas</span><span class="ptag">Regression</span><span class="ptag">EDA</span></div>
+      <a class="plink" href="https://github.com/Anyajain05/House-Price-Prediction" target="_blank">View on GitHub ↗</a>
+    </div>
+  </div>
+</section>
+
+<section id="ach">
+  <div class="slabel rv">Recognition</div>
+  <h2 class="stitle rv">Awards & Certifications</h2>
+
+  <div class="ach-grid">
+    <div>
+      <div class="achl">Hackathons & DSA</div>
+      <div class="ai rv"><div class="aicon">🏆</div><div><div class="atitle">Runner-Up · Void Hack 7.0</div><div class="adet">₹10,000 prize · 120+ teams · AI / Full-Stack</div></div></div>
+      <div class="ai rv"><div class="aicon">🤝</div><div><div class="atitle">Smart India Hackathon (SIH)</div><div class="adet">National-level · ML / GovTech domain</div></div></div>
+      <div class="ai rv"><div class="aicon">💻</div><div><div class="atitle">137+ LeetCode Problems</div><div class="adet">C++ (99) · Python (37) · Java (1)</div></div></div>
+    </div>
+    <div>
+      <div class="achl">Certifications</div>
+      <div class="ai rv"><div class="aicon">☁️</div><div><div class="atitle">Google Cloud Career Launchpad</div><div class="adet">Cloud Engineer Track · 2025</div></div></div>
+      <div class="ai rv"><div class="aicon">🔴</div><div><div class="atitle">Oracle OCI AI Foundations</div><div class="adet">Oracle Certified · 2025</div></div></div>
+      <div class="ai rv"><div class="aicon">☕</div><div><div class="atitle">Java Basic + OOP</div><div class="adet">HackerRank Certified</div></div></div>
+      <div class="ai rv"><div class="aicon">📊</div><div><div class="atitle">Data Analytics</div><div class="adet">Coursera</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="cw">
+    <div class="slabel rv" style="justify-content:center">Contact</div>
+    <h2 class="stitle rv" style="text-align:center;margin-bottom:.9rem">Let's Build Something</h2>
+    <p style="color:var(--dim);font-size:.88rem;margin-bottom:2rem;line-height:1.7" class="rv">Open to internships, collaborations & AI/ML opportunities.</p>
+    <div class="clinks rv">
+      <a class="clink" href="https://www.linkedin.com/in/anya-jain-9645b6326/" target="_blank">💼 LinkedIn</a>
+      <a class="clink" href="https://github.com/Anyajain05" target="_blank">⌥ GitHub</a>
+      <a class="clink" href="https://leetcode.com/u/itzanyajain05" target="_blank">⚡ LeetCode</a>
+      <a class="clink" href="https://wa.me/916232060712" target="_blank">💬 WhatsApp</a>
+      <a class="clink" href="mailto:itzanyajain05@gmail.com">✉️ Email</a>
+    </div>
+    <div class="cemail rv"><a href="mailto:itzanyajain05@gmail.com">itzanyajain05@gmail.com</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">Built for <strong>Anya Jain</strong> · AI & ML · Acropolis, Indore</div>
+  <div class="fl">CSIT 2023 – 2027</div>
+</footer>
+
+<script>
+// ── PARTICLE CANVAS
+(function(){
+  const canvas=document.getElementById('heroCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  const N=90;
+  for(let i=0;i<N;i++) particles.push({
+    x:Math.random()*1600,y:Math.random()*900,
+    vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,
+    r:Math.random()*1.4+.4,
+    o:Math.random()*.5+.1
+  });
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // connections
+    for(let i=0;i<N;i++){
+      for(let j=i+1;j<N;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<130){
+          ctx.beginPath();
+          ctx.strokeStyle=`rgba(126,184,255,${.12*(1-d/130)})`;
+          ctx.lineWidth=.5;
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    // dots
+    particles.forEach(p=>{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(126,184,255,${p.o})`;
+      ctx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── BLOB SVG MORPH
+(function(){
+  const path=document.getElementById('blobPath');
+  if(!path)return;
+  const shapes=[
+    "M250,80 C320,60 420,120 440,200 C460,280 400,380 320,410 C240,440 140,400 100,320 C60,240 80,140 150,100 C180,82 220,100 250,80 Z",
+    "M240,70 C330,50 440,140 450,230 C460,320 370,400 280,420 C190,440 100,380 80,290 C60,200 110,120 180,90 C205,78 215,78 240,70 Z",
+    "M260,90 C350,55 430,130 445,220 C460,310 390,410 300,425 C210,440 120,390 95,300 C70,210 120,130 200,95 C225,82 240,110 260,90 Z",
+    "M245,75 C325,45 415,125 438,215 C461,305 395,405 305,420 C215,435 115,385 90,295 C65,205 105,115 185,85 C212,74 228,95 245,75 Z"
+  ];
+  let idx=0,t=0;
+  function lerp(a,b,t){return a+(b-a)*t}
+  // simple morph via CSS animation handles it — just cycle opacity gently
+  setInterval(()=>{idx=(idx+1)%shapes.length;path.setAttribute('d',shapes[idx])},2800);
+})();
+
+// ── TYPEWRITER ROLE CYCLER
+(function(){
+  const el=document.getElementById('roleCycle');
+  if(!el)return;
+  const roles=['AI & ML Engineer','Data Scientist','Python Developer','Deep Learning Explorer','Problem Solver'];
+  let ri=0,ci=0,deleting=false,wait=0;
+  function type(){
+    if(wait>0){wait--;setTimeout(type,40);return}
+    const role=roles[ri];
+    if(!deleting){
+      ci++;el.textContent=role.slice(0,ci);
+      if(ci===role.length){deleting=true;wait=55}
+      setTimeout(type,deleting?32:70);
+    } else {
+      ci--;el.textContent=role.slice(0,ci);
+      if(ci===0){deleting=false;ri=(ri+1)%roles.length;wait=15}
+      setTimeout(type,32);
+    }
+  }
+  setTimeout(type,1200);
+})();
+
+// ── MAGNETIC BUTTONS
+document.querySelectorAll('.mag').forEach(wrap=>{
+  const btn=wrap.querySelector('.btn');
+  wrap.addEventListener('mousemove',e=>{
+    const r=wrap.getBoundingClientRect();
+    const x=(e.clientX-r.left-r.width/2)*.35;
+    const y=(e.clientY-r.top-r.height/2)*.35;
+    btn.style.transform=`translate(${x}px,${y}px)`;
+  });
+  wrap.addEventListener('mouseleave',()=>{btn.style.transform='translate(0,0)'});
+});
+
+// ── TILT BADGE (parallax on mouse)
+(function(){
+  const badge=document.getElementById('tiltBadge');
+  if(!badge)return;
+  document.addEventListener('mousemove',e=>{
+    const cx=window.innerWidth/2,cy=window.innerHeight/2;
+    const dx=(e.clientX-cx)/cx,dy=(e.clientY-cy)/cy;
+    badge.style.transform=`translateY(-50%) rotateX(${-dy*6}deg) rotateY(${dx*8}deg) scale(1.02)`;
+  });
+  document.addEventListener('mouseleave',()=>{badge.style.transform='translateY(-50%)'});
+})();
+
+// ── CUSTOM CURSOR
+const c1=document.getElementById('c1'),c2=document.getElementById('c2');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  c1.style.left=mx+'px';c1.style.top=my+'px';
+});
+(function loop(){
+  tx+=(mx-tx)*.14;ty+=(my-ty)*.14;
+  c2.style.left=tx+'px';c2.style.top=ty+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.pill,.stat,.pc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{c2.style.transform='translate(-50%,-50%) scale(1.8)';c2.style.borderColor='rgba(126,184,255,.8)'});
+  el.addEventListener('mouseleave',()=>{c2.style.transform='translate(-50%,-50%) scale(1)';c2.style.borderColor='rgba(126,184,255,.5)'});
+});
+
+// ── SCROLL NAV + PROGRESS
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('s',scrollY>50);
+  const h=document.documentElement.scrollHeight-innerHeight;
+  document.getElementById('pg').style.width=(scrollY/h*100)+'%';
+});
+
+// ── SCROLL REVEAL
+const io=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('on'),i*50)});
+},{threshold:.1});
+document.querySelectorAll('.rv,.rl').forEach(el=>io.observe(el));
+
+// ── COUNTERS
+function count(el,target,suffix=''){
+  const d=1400,s=performance.now();
+  (function u(now){const p=Math.min((now-s)/d,1),ease=1-Math.pow(1-p,3);el.textContent=Math.round(ease*target)+suffix;if(p<1)requestAnimationFrame(u)})(performance.now());
+}
+window.addEventListener('load',()=>{
+  count(document.getElementById('hc1'),137,'+');
+  count(document.getElementById('hc2'),11,'');
+});
+const sio=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){document.querySelectorAll('.sn').forEach(el=>count(el,+el.dataset.t,'+'));sio.disconnect()}
+},{threshold:.3});
+const ss=document.querySelector('.stat-strip');
+if(ss)sio.observe(ss);
+
+// ── SMOOTH ANCHORS
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'})});
+});
+</script>
+</body>
+</html>
